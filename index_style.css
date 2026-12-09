@@ -1,0 +1,53 @@
+:root {
+  --row: 1.5rem;       /* height of one text row */
+  --ink: #9a5b00;      /* colour of the ASCII gutter */
+}
+
+body {
+  margin: 0;
+  padding: var(--row) 1rem var(--row) 2ch;
+  background: #fafafa;
+  color: #222;
+  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  font-size: 1rem;
+  line-height: var(--row);
+}
+
+h1, h2, h3, p { margin: 0; font-size: inherit; font-weight: normal; }
+h1 {
+    font-size: 2em;
+    line-height: 1.8;
+}
+h2, h3, p {
+    font-size: 1em;
+}
+a { color: inherit; }
+
+/* each section: gutter on the left, content on the right */
+.block, .block-end {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 4ch;
+  align-items: start;
+}
+
+.gutter { white-space: pre; color: var(--ink); }
+
+/* two blank rows after each .block, and between its paragraphs */
+.block > .body { padding-bottom: calc(var(--row) * 2); }
+.block p { margin-bottom: calc(var(--row) * 2); }
+.block p:last-child { margin-bottom: 0; }
+
+/* project list */
+.tree { list-style: none; margin: var(--row) 0 0; padding: 0; }
+.tree li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 3ch;
+  align-items: start;
+}
+.tree li > .body { padding-bottom: var(--row); }
+.tree li:last-child > .body { padding-bottom: 0; }
+.tree h3 { margin-bottom: var(--row); }
+
+.mark { color: transparent; }

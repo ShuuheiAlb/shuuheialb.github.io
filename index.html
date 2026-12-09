@@ -1,0 +1,88 @@
+---
+layout: base
+css: index_style.css
+---
+<main>
+  <header class="block">
+    <h1><span class="mark">E</span>dwin Suyitno</h1>
+  </header>
+
+  <section class="block">
+    <p>{{ site.description }}</p>
+    <p>{{ site.education }}, <a href="{{ site.linkedin }}">LinkedIn</a>, <a href="{{ site.github }}">GitHub</a>.</p>
+  </section>
+
+  <section class="block-end">
+    <h2>Projects</h2>
+    <ul class="tree">
+      {% for p in site.data.projects %}
+      <li>
+        <h3>{{ p.title }}</h3>
+        {{ p.description | markdownify }}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  var ARM_LONG  = '+----------|';   /* arm on wide screens  */
+  var ARM_SHORT = '+---';          /* arm on narrow screens */
+  var BRANCH    = '|----';         /* branch for each project */
+
+  function rowHeight() {
+    return parseFloat(getComputedStyle(document.body).lineHeight);
+  }
+
+  /* Runs once. Puts each section's content into a .body div and adds an
+     empty .gutter div beside it. Also adds "> " in front of each project
+     description as real text. */
+  function build() {
+    document.querySelectorAll('.tree li p').forEach(function (p) {
+      p.prepend('> ');
+    });
+    document.querySelectorAll('.block, .block-end, .tree > li').forEach(function (item) {
+      var body = document.createElement('div');
+      body.className = 'body';
+      while (item.firstChild) body.appendChild(item.firstChild);
+      var gutter = document.createElement('div');
+      gutter.className = 'gutter';
+      gutter.setAttribute('aria-hidden', 'true');
+      item.append(gutter, body);
+    });
+  }
+
+  /* Writes the gutter text: the first line is the arm (or branch), then one
+     "|" for every remaining text row of the content beside it. */
+  function fill(item, first, noBars) {
+    var body = item.querySelector(':scope > .body');
+    var rows = Math.round(body.offsetHeight / rowHeight());
+    var bars = noBars ? 0 : Math.max(rows - 1, 0);
+    item.querySelector(':scope > .gutter').textContent =
+      [first].concat(Array(bars).fill('|')).join('\n');
+  }
+
+  function draw() {
+    var arm = window.innerWidth < 600 ? ARM_SHORT : ARM_LONG;
+    var blocks = document.querySelectorAll('.block');
+    var ends = document.querySelectorAll('.block-end');
+    var projects = document.querySelectorAll('.tree > li');
+
+    /* pass 1: arms only, so the column widths are right before measuring */
+    blocks.forEach(function (el) { el.querySelector(':scope > .gutter').textContent = arm; });
+    ends.forEach(function (el)   { el.querySelector(':scope > .gutter').textContent = arm; });
+    projects.forEach(function (el) { el.querySelector(':scope > .gutter').textContent = BRANCH; });
+
+    /* pass 2: measure each section and write its full gutter */
+    blocks.forEach(function (el) { fill(el, arm, false); });
+    ends.forEach(function (el)   { fill(el, arm, true); });
+    projects.forEach(function (el) { fill(el, BRANCH, !el.nextElementSibling); });
+  }
+
+  build();
+  draw();
+  window.addEventListener('resize', draw);
+  if (document.fonts) document.fonts.ready.then(draw);
+})();
+</script>
